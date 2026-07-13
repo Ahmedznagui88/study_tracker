@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    @keyframes shimmer{0%{background-position:160% 0}100%{background-position:-40% 0}}
+    input::placeholder{color:var(--text-3);opacity:1}
+    ::selection{background:var(--accent-tint);color:var(--accent-tint-text)}
+  </style>
+</helmet>
+
+<div style="{{ rootStyle }}">
+
+  <aside style="width:248px;flex:none;padding:28px 18px;background:var(--bg-soft);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;overflow:auto">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 10px">
+      <div style="width:28px;height:28px;border-radius:8px;background:var(--accent);flex:none"></div>
+      <div style="display:flex;flex-direction:column;line-height:1.15">
+        <span style="font-weight:600;font-size:16px;letter-spacing:-0.01em;color:var(--text)">Cadence</span>
+        <span style="font-size:10.5px;color:var(--text-3);letter-spacing:0.02em">study tracker</span>
+      </div>
+    </div>
+
+    <nav style="display:flex;flex-direction:column;gap:3px">
+      <button onClick="{{ onNavDashboard }}" style="{{ navStyleDashboard }}">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="5" rx="2"></rect><rect x="13" y="10" width="8" height="11" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect></svg>
+        <span>Dashboard</span>
+      </button>
+      <button onClick="{{ onNavSubjects }}" style="{{ navStyleSubjects }}">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line></svg>
+        <span>Subjects</span>
+      </button>
+      <button onClick="{{ onNavCalendar }}" style="{{ navStyleCalendar }}">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg>
+        <span>Calendar</span>
+      </button>
+      <button onClick="{{ onNavTimer }}" style="{{ navStyleTimer }}">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="7" x2="12" y2="12"></line><line x1="12" y1="12" x2="15" y2="14"></line></svg>
+        <span>Timer</span>
+      </button>
+    </nav>
+
+    <div style="flex:1"></div>
+
+    <div style="padding:14px 10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;color:var(--text-2);font-weight:500">{{ themeLabel }}</span>
+      <div onClick="{{ onToggleTheme }}" style="{{ toggleTrackStyle }}">
+        <div style="{{ toggleKnobStyle }}"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;padding:40px 48px 64px">
+    <div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:32px">
+
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:32px">
+          <div>
+            <h1 style="margin:0 0 6px;font-size:30px;font-weight:600;letter-spacing:-0.015em;color:var(--text)">{{ greeting }}</h1>
+            <p style="margin:0;font-size:14.5px;color:var(--text-2)">{{ todayLabel }}</p>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:12px;background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--border);box-shadow:var(--shadow-sm)">
+            <input type="text" placeholder="What are you working on?" value="{{ quickTask }}" onChange="{{ onQuickTaskChange }}" style="flex:1;border:none;background:transparent;outline:none;font-family:var(--font-sans);font-size:15px;color:var(--text)"/>
+            <span style="font-family:var(--font-mono);font-size:14px;color:var(--text-3);letter-spacing:0.02em">00:00:00</span>
+            <button onClick="{{ onQuickStart }}" style="flex:none;padding:11px 22px;border-radius:8px;background:var(--accent);color:var(--on-accent);border:none;font-family:var(--font-sans);font-weight:500;font-size:14px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--accent-strong)">Start</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+            <div style="padding:22px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)">
+              <p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3)">This week</p>
+              <p style="margin:0 0 14px;font-size:30px;font-weight:600;font-family:var(--font-mono);color:var(--text);letter-spacing:-0.02em">{{ weekHoursLabel }}</p>
+              <div style="display:flex;align-items:flex-end;gap:5px;height:32px">
+                <sc-for list="{{ sparkline }}" as="bar" hint-placeholder-count="7">
+                  <div style="width:100%;border-radius:3px;background:var(--accent-tint);height:{{ bar.pct }}%"></div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="padding:22px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)">
+              <p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3)">Current streak</p>
+              <p style="margin:0 0 14px;font-size:30px;font-weight:600;font-family:var(--font-mono);color:var(--text);letter-spacing:-0.02em">{{ streakLabel }}</p>
+              <p style="margin:0;font-size:13px;color:var(--text-2)">Keep it going — one session today.</p>
+            </div>
+            <div style="padding:22px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)">
+              <p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3)">Next exam</p>
+              <p style="margin:0 0 6px;font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.01em">{{ nextExam.name }}</p>
+              <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:{{ nextExam.badgeBg }};color:{{ nextExam.badgeColor }}">{{ nextExam.badgeLabel }}</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:stretch">
+            <div style="padding:24px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:16px">
+              <p style="margin:0;font-size:15px;font-weight:600;color:var(--text)">Subjects at a glance</p>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <sc-for list="{{ topSubjects }}" as="s" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:16px;padding:12px 4px;border-bottom:1px solid var(--border);transition:background .2s ease;border-radius:8px" style-hover="background:var(--bg-soft)">
+                    <div style="flex:1;min-width:0">
+                      <p style="margin:0 0 2px;font-size:14.5px;font-weight:500;color:var(--text)">{{ s.name }}</p>
+                      <p style="margin:0;font-size:12.5px;color:var(--text-3)">{{ s.credits }} CFU · exam {{ s.examLabel }}</p>
+                    </div>
+                    <div style="width:120px;height:6px;border-radius:999px;background:var(--bg-soft);flex:none;overflow:hidden">
+                      <div style="height:100%;border-radius:999px;background:var(--accent);width:{{ s.progress }}%"></div>
+                    </div>
+                    <span style="width:34px;text-align:right;font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);flex:none">{{ s.progress }}%</span>
+                    <button onClick="{{ s.onStart }}" style="flex:none;width:32px;height:32px;border-radius:999px;border:none;background:var(--accent-tint);color:var(--accent-tint-text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s ease,color .2s ease" style-hover="background:var(--accent);color:var(--on-accent)">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21"></polygon></svg>
+                    </button>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="padding:24px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:14px">
+              <p style="margin:0;align-self:flex-start;font-size:15px;font-weight:600;color:var(--text)">Weekly goal</p>
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="58" fill="none" stroke="var(--border)" stroke-width="10"></circle>
+                <circle cx="70" cy="70" r="58" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="{{ goalRingOffset }}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1s ease"></circle>
+                <text x="70" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="22" font-weight="600" fill="var(--text)">{{ goalPctLabel }}</text>
+                <text x="70" y="84" text-anchor="middle" font-family="var(--font-sans)" font-size="11" fill="var(--text-3)">of {{ goalHoursLabel }}</text>
+              </svg>
+            </div>
+          </div>
+
+          <div style="padding:24px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px">
+            <p style="margin:0;font-size:15px;font-weight:600;color:var(--text)">Recent sessions</p>
+            <sc-for list="{{ recentSessions }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:16px;padding:10px 4px;border-bottom:1px solid var(--border)">
+                <span style="width:90px;flex:none;font-size:12.5px;color:var(--text-3)">{{ r.when }}</span>
+                <span style="flex:1;font-size:14px;color:var(--text)">{{ r.subject }}</span>
+                <span style="font-family:var(--font-mono);font-size:13px;color:var(--text-2)">{{ r.duration }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSubjects }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div>
+            <h1 style="margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-0.01em;color:var(--text)">Subjects</h1>
+            <p style="margin:0;font-size:14.5px;color:var(--text-2)">{{ subjectsCountLabel }}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ subjects }}" as="s" hint-placeholder-count="5">
+              <div style="padding:22px 24px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:22px;transition:box-shadow .25s ease,transform .2s ease" style-hover="box-shadow:var(--shadow-md);transform:translateY(-2px)">
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                    <p style="margin:0;font-size:16.5px;font-weight:600;color:var(--text);letter-spacing:-0.01em">{{ s.name }}</p>
+                    <span style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:500;background:var(--accent-tint);color:var(--accent-tint-text)">{{ s.category }}</span>
+                    <span style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:500;background:var(--bg-soft);color:var(--text-2);border:1px solid var(--border)">{{ s.credits }} CFU</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div style="width:220px;height:6px;border-radius:999px;background:var(--bg-soft);overflow:hidden">
+                      <div style="height:100%;border-radius:999px;background:var(--accent);width:{{ s.progress }}%"></div>
+                    </div>
+                    <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--text-2)">{{ s.progress }}% ready</span>
+                  </div>
+                </div>
+                <div style="flex:none;text-align:right">
+                  <p style="margin:0 0 4px;font-size:12.5px;color:var(--text-3)">Exam · {{ s.examLabel }}</p>
+                  <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:{{ s.badgeBg }};color:{{ s.badgeColor }}">{{ s.badgeLabel }}</span>
+                </div>
+                <button onClick="{{ s.onStart }}" style="flex:none;padding:10px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:var(--font-sans);font-weight:500;font-size:13.5px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--bg-soft)">Start</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between">
+            <div>
+              <h1 style="margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-0.01em;color:var(--text)">This week</h1>
+              <p style="margin:0;font-size:14.5px;color:var(--text-2)">{{ weekRangeLabel }}</p>
+            </div>
+            <p style="margin:0;font-size:13.5px;color:var(--text-2)">Total · <span style="font-family:var(--font-mono);color:var(--text);font-weight:600">{{ weekTotalLabel }}</span></p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px">
+            <sc-for list="{{ calendarDays }}" as="d" hint-placeholder-count="7">
+              <div style="{{ d.colStyle }}">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-3)">{{ d.label }}</span>
+                  <span style="{{ d.numStyle }}">{{ d.num }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;min-height:60px">
+                  <sc-for list="{{ d.sessions }}" as="sess" hint-placeholder-count="1">
+                    <div style="padding:7px 8px;border-radius:7px;background:var(--accent-tint);color:var(--accent-tint-text)">
+                      <p style="margin:0;font-size:12px;font-weight:500;line-height:1.25">{{ sess.subject }}</p>
+                      <p style="margin:0;font-size:11px;font-family:var(--font-mono);opacity:0.85">{{ sess.duration }}</p>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ d.empty }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:11.5px;color:var(--text-3)">—</span>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isTimer }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:24px;align-items:center">
+          <div style="align-self:flex-start">
+            <h1 style="margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-0.01em;color:var(--text)">Focus session</h1>
+            <p style="margin:0;font-size:14.5px;color:var(--text-2)">Deep work, tracked automatically.</p>
+          </div>
+
+          <div style="width:100%;max-width:520px;padding:36px;border-radius:12px;background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:26px">
+
+            <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ true }}">
+              <div style="width:100%;display:flex;flex-direction:column;gap:22px;align-items:center">
+                <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-3)">Choose a subject</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+                  <sc-for list="{{ subjectChips }}" as="c" hint-placeholder-count="5">
+                    <button onClick="{{ c.onSelect }}" style="{{ c.style }}">{{ c.name }}</button>
+                  </sc-for>
+                </div>
+                <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-3)">Session length</p>
+                <div style="display:flex;gap:8px">
+                  <button onClick="{{ onSelectDur25 }}" style="{{ durStyle25 }}">25 min</button>
+                  <button onClick="{{ onSelectDur50 }}" style="{{ durStyle50 }}">50 min</button>
+                  <button onClick="{{ onSelectDur90 }}" style="{{ durStyle90 }}">90 min</button>
+                </div>
+                <button onClick="{{ onStartSession }}" style="margin-top:8px;padding:14px 36px;border-radius:8px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-sans);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--accent-strong)">Start session</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isActive }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:22px">
+                <svg width="220" height="220" viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--border)" stroke-width="10"></circle>
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 110 110)" style="transition:stroke-dashoffset 1s ease"></circle>
+                  <text x="110" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="34" font-weight="600" fill="var(--text)">{{ elapsedLabel }}</text>
+                  <text x="110" y="128" text-anchor="middle" font-family="var(--font-sans)" font-size="13" fill="var(--text-3)">{{ activeSubjectName }}</text>
+                </svg>
+                <div style="display:flex;gap:10px">
+                  <button onClick="{{ onTogglePause }}" style="padding:12px 24px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:var(--font-sans);font-weight:500;font-size:14px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--bg-soft)">{{ pauseLabel }}</button>
+                  <button onClick="{{ onFinishSession }}" style="padding:12px 24px;border-radius:8px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-sans);font-weight:500;font-size:14px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--accent-strong)">Finish session</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isRevealing }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:22px;width:100%">
+                <svg width="220" height="220" viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--border)" stroke-width="10"></circle>
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="0" transform="rotate(-90 110 110)" style="transition:stroke-dashoffset 1s ease"></circle>
+                </svg>
+                <div style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;align-items:center">
+                  <div style="height:14px;width:70%;border-radius:6px;background:linear-gradient(90deg,var(--border) 25%,var(--border-2) 37%,var(--border) 63%);background-size:400% 100%;animation:shimmer 1.3s ease-in-out infinite"></div>
+                  <div style="height:14px;width:45%;border-radius:6px;background:linear-gradient(90deg,var(--border) 25%,var(--border-2) 37%,var(--border) 63%);background-size:400% 100%;animation:shimmer 1.3s ease-in-out infinite"></div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ doneWrapStyle }}">
+                <svg width="220" height="220" viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--border)" stroke-width="10"></circle>
+                  <circle cx="110" cy="110" r="94" fill="none" stroke="var(--success)" stroke-width="10" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="0" transform="rotate(-90 110 110)"></circle>
+                  <text x="110" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="30" font-weight="600" fill="var(--text)">{{ doneDurationLabel }}</text>
+                  <text x="110" y="128" text-anchor="middle" font-family="var(--font-sans)" font-size="13" fill="var(--text-3)">session complete</text>
+                </svg>
+                <p style="margin:0;font-size:15px;color:var(--text)"><strong>{{ activeSubjectName }}</strong> — nice focus.</p>
+                <p style="margin:-8px 0 0;font-size:13.5px;color:var(--text-2)">{{ doneStreakLabel }} · +{{ doneXpLabel }} xp</p>
+                <button onClick="{{ onStartAnother }}" style="margin-top:8px;padding:12px 26px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:var(--font-sans);font-weight:500;font-size:14px;cursor:pointer;transition:background .2s ease" style-hover="background:var(--bg-soft)">Start another session</button>
+              </div>
+            </sc-if>
+
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 1440, &quot;height&quot;: 960},
+  &quot;accentPalette&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#2b6f73&quot;, &quot;options&quot;: [&quot;#2b6f73&quot;, &quot;#7a9471&quot;, &quot;#c9784f&quot;], &quot;tsType&quot;: &quot;string&quot;},
+  &quot;weeklyGoalHours&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 20, &quot;min&quot;: 5, &quot;max&quot;: 40, &quot;step&quot;: 1, &quot;unit&quot;: &quot;h&quot;, &quot;tsType&quot;: &quot;number&quot;},
+  &quot;defaultSessionMinutes&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: 50, &quot;options&quot;: [25, 50, 90], &quot;tsType&quot;: &quot;number&quot;}
+}">
+const SUBJECTS_RAW = [
+  { id: 1, name: 'Analysis I', category: 'Mathematics', credits: 9, exam: '2026-08-03', progress: 72 },
+  { id: 2, name: 'Programming Fundamentals', category: 'Computer Science', credits: 6, exam: '2026-07-28', progress: 45 },
+  { id: 3, name: 'Geometry', category: 'Mathematics', credits: 6, exam: '2026-08-10', progress: 30 },
+  { id: 4, name: 'General Physics', category: 'Physics', credits: 9, exam: '2026-09-02', progress: 15 },
+  { id: 5, name: 'Linear Algebra', category: 'Mathematics', credits: 6, exam: '2026-08-17', progress: 58 }
+];
+
+const CALENDAR_RAW = [
+  { label: 'Mon', num: 13, sessions: [{ subject: 'Analysis I', min: 45 }] },
+  { label: 'Tue', num: 14, sessions: [{ subject: 'Programming Fundamentals', min: 90 }, { subject: 'General Physics', min: 40 }] },
+  { label: 'Wed', num: 15, sessions: [{ subject: 'Geometry', min: 60 }] },
+  { label: 'Thu', num: 16, sessions: [] },
+  { label: 'Fri', num: 17, sessions: [{ subject: 'Analysis I', min: 120 }] },
+  { label: 'Sat', num: 18, sessions: [{ subject: 'Linear Algebra', min: 80 }] },
+  { label: 'Sun', num: 19, sessions: [] }
+];
+
+const RECENT_SESSIONS = [
+  { when: 'Yesterday', subject: 'Analysis I', duration: '1h 45m' },
+  { when: 'Yesterday', subject: 'Linear Algebra', duration: '50m' },
+  { when: '2 days ago', subject: 'Programming Fundamentals', duration: '2h 10m' },
+  { when: '3 days ago', subject: 'Geometry', duration: '1h 05m' }
+];
+
+class Component extends DCLogic {
+  state = {
+    dark: false,
+    screen: 'dashboard',
+    quickTask: '',
+    timerSubjectId: 2,
+    timerPlannedMin: null,
+    timerElapsed: 0,
+    timerRunning: false,
+    timerPhase: 'setup'
+  };
+
+  componentWillUnmount() {
+    this._clearInt();
+  }
+
+  _clearInt() {
+    if (this._int) { clearInterval(this._int); this._int = null; }
+  }
+
+  _beginInt() {
+    this._clearInt();
+    this._int = setInterval(() => {
+      this.setState(s => ({ timerElapsed: s.timerElapsed + 1 }));
+    }, 1000);
+  }
+
+  formatTime(total) {
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  computeThemeVars(dark, accentHex) {
+    const accent = accentHex || '#2b6f73';
+    const base = dark ? {
+      '--bg': 'oklch(17% 0.008 250)', '--bg-soft': 'oklch(20% 0.009 250)',
+      '--card': 'oklch(21.5% 0.009 250)', '--border': 'oklch(31% 0.01 250)', '--border-2': 'oklch(38% 0.012 250)',
+      '--text': 'oklch(95% 0.004 250)', '--text-2': 'oklch(74% 0.01 250)', '--text-3': 'oklch(56% 0.01 250)',
+      '--danger-tint': 'oklch(30% 0.05 25)', '--danger-tint-text': 'oklch(80% 0.1 25)',
+      '--success': 'oklch(74% 0.11 150)',
+      '--shadow-sm': '0 1px 2px rgba(0,0,0,0.35)', '--shadow-md': '0 14px 32px -10px rgba(0,0,0,0.5)',
+      '--glass': 'rgba(38,42,46,0.55)', '--on-accent': 'oklch(15% 0.01 250)',
+      '--accent': `color-mix(in oklch, ${accent} 65%, white)`,
+      '--accent-strong': `color-mix(in oklch, ${accent} 80%, white)`,
+      '--accent-tint': `color-mix(in oklch, ${accent} 30%, black)`,
+      '--accent-tint-text': `color-mix(in oklch, ${accent} 60%, white)`
+    } : {
+      '--bg': 'oklch(98% 0.004 240)', '--bg-soft': 'oklch(96% 0.005 240)',
+      '--card': 'oklch(99.5% 0.002 240)', '--border': 'oklch(91% 0.005 250)', '--border-2': 'oklch(85% 0.006 250)',
+      '--text': 'oklch(21% 0.01 250)', '--text-2': 'oklch(50% 0.012 250)', '--text-3': 'oklch(66% 0.01 250)',
+      '--danger-tint': 'oklch(93% 0.04 25)', '--danger-tint-text': 'oklch(45% 0.15 25)',
+      '--success': 'oklch(52% 0.1 150)',
+      '--shadow-sm': '0 1px 2px rgba(20,20,25,0.05)', '--shadow-md': '0 14px 32px -12px rgba(20,20,25,0.18)',
+      '--glass': 'rgba(255,255,255,0.6)', '--on-accent': '#ffffff',
+      '--accent': accent,
+      '--accent-strong': `color-mix(in oklch, ${accent} 85%, black)`,
+      '--accent-tint': `color-mix(in oklch, ${accent} 12%, white)`,
+      '--accent-tint-text': `color-mix(in oklch, ${accent} 65%, black)`
+    };
+    base['--font-sans'] = "'General Sans', system-ui, -apple-system, sans-serif";
+    base['--font-mono'] = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace";
+    return base;
+  }
+
+  buildSubjects() {
+    const now = new Date();
+    return SUBJECTS_RAW.map(s => {
+      const examDate = new Date(s.exam + 'T00:00:00');
+      const daysLeft = Math.max(0, Math.round((examDate - now) / 86400000));
+      const tier = daysLeft <= 7 ? 'danger' : daysLeft <= 21 ? 'accent' : 'neutral';
+      const badgeBg = tier === 'danger' ? 'var(--danger-tint)' : tier === 'accent' ? 'var(--accent-tint)' : 'var(--bg-soft)';
+      const badgeColor = tier === 'danger' ? 'var(--danger-tint-text)' : tier === 'accent' ? 'var(--accent-tint-text)' : 'var(--text-2)';
+      return {
+        ...s, daysLeft,
+        examLabel: examDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        badgeBg, badgeColor,
+        badgeLabel: daysLeft === 0 ? 'today' : `${daysLeft}d left`,
+        onStart: () => this.setState({ screen: 'timer', timerSubjectId: s.id, timerPhase: 'setup' })
+      };
+    });
+  }
+
+  renderVals() {
+    const dark = this.state.dark;
+    const vars = this.computeThemeVars(dark, this.props.accentPalette);
+    const varsCss = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';');
+    const rootStyle = varsCss + ';display:flex;min-height:100vh;width:100%;font-family:var(--font-sans);background:var(--bg);color:var(--text);transition:background .35s ease,color .35s ease;';
+
+    const screen = this.state.screen;
+    const navBase = 'display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:500;border:none;cursor:pointer;font-family:var(--font-sans);width:100%;text-align:left;transition:background .2s ease,color .2s ease';
+    const navStyle = (id) => screen === id
+      ? `${navBase};background:var(--accent-tint);color:var(--accent-tint-text)`
+      : `${navBase};background:transparent;color:var(--text-2)`;
+
+    const subjects = this.buildSubjects();
+    const sortedByExam = [...subjects].sort((a, b) => a.daysLeft - b.daysLeft);
+    const topSubjects = sortedByExam.slice(0, 3);
+    const nextExam = sortedByExam[0];
+
+    const sparklineRaw = [0.4, 0.65, 0.3, 0.8, 0.55, 0.9, 0.2];
+    const sparkline = sparklineRaw.map(v => ({ pct: Math.round(v * 100) }));
+    const weekHours = 14.5;
+
+    const weekTotalMin = CALENDAR_RAW.reduce((sum, d) => sum + d.sessions.reduce((s2, x) => s2 + x.min, 0), 0);
+    const weekTotalLabel = `${Math.floor(weekTotalMin / 60)}h ${weekTotalMin % 60}m`;
+    const goalHours = this.props.weeklyGoalHours ?? 20;
+    const goalPct = Math.min(100, Math.round((weekTotalMin / 60 / goalHours) * 100));
+    const goalCirc = 364.4;
+    const goalRingOffset = goalCirc * (1 - goalPct / 100);
+
+    const calendarDays = CALENDAR_RAW.map(d => ({
+      label: d.label, num: d.num, empty: d.sessions.length === 0,
+      colStyle: `padding:14px 10px;border-radius:12px;background:${d.label === 'Mon' ? 'var(--accent-tint)' : 'var(--card)'};border:1px solid var(--border)`,
+      numStyle: d.label === 'Mon'
+        ? 'width:26px;height:26px;border-radius:999px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600'
+        : 'font-size:15px;font-weight:600;color:var(--text)',
+      sessions: d.sessions.map(s => ({ subject: s.subject, duration: s.min >= 60 ? `${Math.floor(s.min / 60)}h ${s.min % 60 ? s.min % 60 + 'm' : ''}`.trim() : `${s.min}m` }))
+    }));
+
+    const plannedMin = this.state.timerPlannedMin || (this.props.defaultSessionMinutes ?? 50);
+    const activeSubject = subjects.find(s => s.id === this.state.timerSubjectId) || subjects[0];
+    const phase = this.state.timerPhase;
+    const elapsed = this.state.timerElapsed;
+    const livePct = Math.min(100, (elapsed / (plannedMin * 60)) * 100);
+    const ringPct = (phase === 'revealing' || phase === 'done') ? 100 : livePct;
+    const ringCirc = 590.6;
+    const ringOffset = ringCirc * (1 - ringPct / 100);
+
+    const chipBase = 'padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:500;border:1px solid var(--border);cursor:pointer;font-family:var(--font-sans);transition:background .2s ease,color .2s ease,border-color .2s ease';
+    const subjectChips = subjects.map(s => ({
+      name: s.name,
+      onSelect: () => this.setState({ timerSubjectId: s.id }),
+      style: s.id === this.state.timerSubjectId
+        ? `${chipBase};background:var(--accent);color:var(--on-accent);border-color:var(--accent)`
+        : `${chipBase};background:transparent;color:var(--text-2)`
+    }));
+    const durStyle = (min) => this.state.timerPlannedMin === min || (!this.state.timerPlannedMin && (this.props.defaultSessionMinutes ?? 50) === min)
+      ? `${chipBase};background:var(--accent);color:var(--on-accent);border-color:var(--accent)`
+      : `${chipBase};background:transparent;color:var(--text-2)`;
+
+    return {
+      rootStyle,
+      themeLabel: dark ? 'Dark' : 'Light',
+      toggleTrackStyle: `width:44px;height:24px;border-radius:999px;background:var(--border);position:relative;cursor:pointer;flex:none`,
+      toggleKnobStyle: `width:18px;height:18px;border-radius:999px;background:var(--card);box-shadow:var(--shadow-sm);position:absolute;top:3px;left:${dark ? 23 : 3}px;transition:left .25s ease`,
+      onToggleTheme: () => this.setState(s => ({ dark: !s.dark })),
+
+      navStyleDashboard: navStyle('dashboard'), navStyleSubjects: navStyle('subjects'), navStyleCalendar: navStyle('calendar'), navStyleTimer: navStyle('timer'),
+      onNavDashboard: () => this.setState({ screen: 'dashboard' }),
+      onNavSubjects: () => this.setState({ screen: 'subjects' }),
+      onNavCalendar: () => this.setState({ screen: 'calendar' }),
+      onNavTimer: () => this.setState({ screen: 'timer' }),
+
+      isDashboard: screen === 'dashboard', isSubjects: screen === 'subjects', isCalendar: screen === 'calendar', isTimer: screen === 'timer',
+
+      greeting: 'Good to see you back',
+      todayLabel: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+      quickTask: this.state.quickTask,
+      onQuickTaskChange: (e) => this.setState({ quickTask: e.target.value }),
+      onQuickStart: () => this.setState({ screen: 'timer', timerSubjectId: topSubjects[0].id, timerPhase: 'setup' }),
+
+      weekHoursLabel: `${weekHours}h`, sparkline,
+      streakLabel: '6 days',
+      nextExam,
+      topSubjects,
+      goalRingOffset, goalPctLabel: `${goalPct}%`, goalHoursLabel: `${goalHours}h`,
+      recentSessions: RECENT_SESSIONS,
+
+      subjects, subjectsCountLabel: `${subjects.length} courses this semester`,
+
+      weekRangeLabel: 'Jul 13 – 19, 2026', weekTotalLabel, calendarDays,
+
+      isSetup: phase === 'setup', isActive: phase === 'active', isRevealing: phase === 'revealing', isDone: phase === 'done',
+      subjectChips,
+      durStyle25: durStyle(25), durStyle50: durStyle(50), durStyle90: durStyle(90),
+      onSelectDur25: () => this.setState({ timerPlannedMin: 25 }),
+      onSelectDur50: () => this.setState({ timerPlannedMin: 50 }),
+      onSelectDur90: () => this.setState({ timerPlannedMin: 90 }),
+      onStartSession: () => { this.setState({ timerPhase: 'active', timerRunning: true, timerElapsed: 0 }); this._beginInt(); },
+      ringOffset, elapsedLabel: this.formatTime(elapsed), activeSubjectName: activeSubject.name,
+      pauseLabel: this.state.timerRunning ? 'Pause' : 'Resume',
+      onTogglePause: () => this.setState(s => {
+        const running = !s.timerRunning;
+        if (running) this._beginInt(); else this._clearInt();
+        return { timerRunning: running };
+      }),
+      onFinishSession: () => {
+        this._clearInt();
+        this.setState({ timerRunning: false, timerPhase: 'revealing' });
+        setTimeout(() => this.setState({ timerPhase: 'done' }), 900);
+      },
+      doneWrapStyle: 'display:flex;flex-direction:column;align-items:center;gap:10px;opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease',
+      doneDurationLabel: this.formatTime(elapsed),
+      doneStreakLabel: '7 day streak',
+      doneXpLabel: Math.max(10, Math.round(elapsed / 60) * 2),
+      onStartAnother: () => this.setState({ timerPhase: 'setup', timerElapsed: 0, timerRunning: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
